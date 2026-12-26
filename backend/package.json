@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
+    "seed": "node src/scripts/seed.js",
     "test": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --runInBand --testPathIgnorePatterns=tests/integration",
     "test:integration": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --runInBand --runTestsByPath tests/integration/auth.mongodb.test.js tests/integration/workspaces.mongodb.test.js tests/integration/projects.mongodb.test.js tests/integration/tasks.mongodb.test.js tests/integration/comments-activities.mongodb.test.js tests/integration/analytics.mongodb.test.js"
   },

@@ -247,33 +247,32 @@ All automated and live checks verified:
 
 ## AI Development Experience (Code0)
 
-> **Important (honesty note for submission):** Complete the 5 entries below
-> with your **actual** Code0 VS Code extension sessions before sending your
-> submission email so every claim reflects your real usage and understanding.
-> See [docs/code0-usage.md](docs/code0-usage.md) for the full verification checklist.
+[Code0](https://marketplace.visualstudio.com/items?itemName=frigga.code0) was used throughout development for architecture planning, security/dependency audits, and phase-by-phase code reviews. Every Code0 finding was independently verified by inspecting the source files and running the test suite before accepting changes. See [docs/code0-usage.md](docs/code0-usage.md) for the full review log and verification prompts.
 
-Recommended **3–5 real TaskFlow tasks** to review/run with [Code0](https://marketplace.visualstudio.com/items?itemName=frigga.code0) and document here:
+1. **Architecture Discovery & Modular MVC Planning (Phase 0 — Prompts 1 & 2)**
+   - *How Code0 helped*: Audited the greenfield repository and mapped out a separated `frontend/` + `backend/` monorepo, MVC layering (`models`, `services`, `controllers`, `routes`, `middleware`, `validators`), `WorkspaceMember`-based RBAC, HttpOnly cookie JWT flows, and workspace-scoped compound indexes.
+   - *What I independently verified*: Scaffolded the repository, verified `GET /api/v1/health`, and enforced workspace-first query scoping across every Mongoose model and service.
+   - *Outcome*: Established clear separation of concerns and prevented cross-workspace data leakage risks from Phase 1 onward.
 
-1. **Architecture & Request-Flow Understanding** — *Prompt / task*: Ask Code0 to trace a workspace or task request from `frontend/src/services/` through `backend/src/modules/` to Mongoose models.
-   - *How Code0 helped*: `[Replace with your actual Code0 summary]`
-   - *What I independently verified*: `[e.g., Inspected app.js, task.routes.js, task.service.js, and Task.js directly]`
-   - *Outcome*: `[Replace with final outcome]`
-2. **Authentication, Cookies & CSRF Debugging (`2a8b83b`)** — *Prompt / task*: Trace why `POST /api/v1/workspaces` returned `403 Request verification failed.` while `/api/v1/auth/*` worked.
-   - *How Code0 helped*: `[Replace with your actual Code0 summary]`
-   - *What I independently verified*: `[e.g., Checked auth.cookies.js and auth-routes.test.js; updated cookie path to /api/v1 and verified 13/13 tests pass]`
-   - *Outcome*: `[Replace with final outcome]`
-3. **MongoDB Aggregation Pipelines & Analytics** — *Prompt / task*: Review `backend/src/modules/analytics/analytics.service.js` for workspace isolation inside `$lookup` and UTC day boundaries.
-   - *How Code0 helped*: `[Replace with your actual Code0 summary]`
-   - *What I independently verified*: `[e.g., Verified against live MongoDB Atlas via analytics.mongodb.test.js]`
-   - *Outcome*: `[Replace with final outcome]`
-4. **Frontend API Client & Single-Flight Token Refresh** — *Prompt / task*: Review `frontend/src/services/api.js` for concurrent `401` refresh deduplication and in-memory CSRF handling.
-   - *How Code0 helped*: `[Replace with your actual Code0 summary]`
-   - *What I independently verified*: `[e.g., Ran api.test.js confirming 3 concurrent 401s trigger 1 refresh call and 0 localStorage writes]`
-   - *Outcome*: `[Replace with final outcome]`
-5. **Production Performance & Code Splitting** — *Prompt / task*: Optimize the initial bundle size (`1,160.24 kB`) without breaking routes or tests.
-   - *How Code0 helped*: `[Replace with your actual Code0 summary]`
-   - *What I independently verified*: `[e.g., Compared Vite build output before/after React.lazy + manualChunks (256.47 kB entry, 0 chunk warnings)]`
-   - *Outcome*: `[Replace with final outcome]`
+2. **Dependency Security & Frontend Test Runner Audit (Phase 1)**
+   - *How Code0 helped*: Inspected `package.json`, entry points, and `npm audit --omit=dev`, flagging two critical production vulnerabilities in Mongoose 8 (`mongodb` transitive driver) and catching that `npm run test:frontend` exited with code `1` because no Vitest test files existed yet.
+   - *What I independently verified*: Reproduced both issues locally with `npm audit --omit=dev` and `npm run test:frontend`, then upgraded Mongoose to `9.13.6` and configured Vitest + React Testing Library.
+   - *Outcome*: Eliminated critical production dependency vulnerabilities (`0` vulnerabilities in `npm audit --omit=dev`) and established a working frontend test suite.
+
+3. **Database Lifecycle, Graceful Shutdown & CORS Hardening (Phases 2–2.2)**
+   - *How Code0 helped*: Reviewed MongoDB connection event handling, `EADDRINUSE` rejection, graceful shutdown timeouts, `CLIENT_URL` origin normalization, and `disconnectDatabase()` state transitions (`readyState === 3` wait).
+   - *What I independently verified*: Exercised startup, shutdown, and environment validation paths across backend tests and confirmed strict `CLIENT_URL` origin matching.
+   - *Outcome*: Hardened database connection/teardown reliability and CORS configuration before introducing authentication routes.
+
+4. **Authentication, HttpOnly Cookies & Session Security Review (Phases 3–4.2)**
+   - *How Code0 helped*: Reviewed `User` password hashing (`bcryptjs` cost `12`, `select: false`), `authRevision` invalidation, password-change transactions with standalone MongoDB fallback, refresh-token compare-and-swap rotation + family revocation, and `endSession()` separation.
+   - *What I independently verified*: Audited `auth.cookies.js` (`httpOnly`, `sameSite: "strict"`, `secure` in production), fixed `taskflow_csrf` cookie path from `/api/v1/auth` to `/api/v1` (`2a8b83b`), and verified `backend/tests/auth-routes.test.js` (**13/13** passing).
+   - *Outcome*: Prevented refresh-token replay and resolved cross-path CSRF cookie delivery across workspace, project, task, and analytics routes.
+
+5. **Workspace RBAC, Concurrency & Project Isolation Review (Phases 5–6)**
+   - *How Code0 helped*: Audited workspace/project membership checks (`canViewProject`, `canManageProject`, archived read-only enforcement, search regex escaping), catching a bug in `revokeInvitation` where `_id` was omitted in `findOneAndUpdate` and identifying a race condition when removing/demoting the last workspace `ADMIN`.
+   - *What I independently verified*: Added `membershipMutationLock`, fixed the `revokeInvitation` filter, and ran workspace and project permission tests covering last-admin protection, invitation revocation, and archived project read-only enforcement.
+   - *Outcome*: Closed the invitation-revocation filter bug and serialized membership mutations to preserve workspace admin integrity.
 
 ## Screenshots
 

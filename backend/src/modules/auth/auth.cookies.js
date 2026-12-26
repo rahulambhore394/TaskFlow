@@ -43,7 +43,7 @@ export function setCsrfCookie(response, csrfToken, refreshExpiresAt, config) {
   response.cookie(AUTH_COOKIE_NAMES.csrf, csrfToken, {
     ...commonCookieOptions(config),
     httpOnly: false,
-    path: "/api/v1/auth",
+    path: "/api/v1",
     maxAge: Math.max(0, refreshExpiresAt.getTime() - Date.now()),
   });
 }
@@ -60,6 +60,12 @@ export function clearAuthenticationCookies(response, config) {
     httpOnly: true,
     path: "/api/v1/auth",
   });
+  response.clearCookie(AUTH_COOKIE_NAMES.csrf, {
+    ...common,
+    httpOnly: false,
+    path: "/api/v1",
+  });
+  // Clear legacy cookie path so upgraded browsers do not retain stale CSRF cookies.
   response.clearCookie(AUTH_COOKIE_NAMES.csrf, {
     ...common,
     httpOnly: false,

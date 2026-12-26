@@ -258,6 +258,8 @@ describe("authentication API routes", () => {
     expect(refreshCookie).toContain("HttpOnly");
     expect(refreshCookie).toContain("Path=/api/v1/auth");
     expect(csrfCookie).not.toContain("HttpOnly");
+    expect(csrfCookie).toContain("Path=/api/v1");
+    expect(csrfCookie).not.toContain("Path=/api/v1/auth");
     expect(csrfCookie).toContain("SameSite=Strict");
   });
 
@@ -345,7 +347,7 @@ describe("authentication API routes", () => {
       success: true,
       message: "Logged out.",
     });
-    expect(response.headers["set-cookie"]).toHaveLength(3);
+    expect(response.headers["set-cookie"]).toHaveLength(4);
     expect(response.headers["set-cookie"].every((cookie) =>
       cookie.includes("Expires="),
     )).toBe(true);
@@ -354,7 +356,7 @@ describe("authentication API routes", () => {
       .post("/api/v1/auth/logout")
       .set("Origin", testConfig.clientUrl);
     expect(repeatedResponse.status).toBe(200);
-    expect(repeatedResponse.headers["set-cookie"]).toHaveLength(3);
+    expect(repeatedResponse.headers["set-cookie"]).toHaveLength(4);
     expect(service.logoutUser).toHaveBeenCalledTimes(2);
   });
 
@@ -376,7 +378,7 @@ describe("authentication API routes", () => {
       newPassword: "another secure password",
     });
     expect(response.body.message).toContain("Please log in again");
-    expect(response.headers["set-cookie"]).toHaveLength(3);
+    expect(response.headers["set-cookie"]).toHaveLength(4);
   });
 
   test("clears credentials after a committed password change despite endSession failure", async () => {
@@ -399,7 +401,7 @@ describe("authentication API routes", () => {
       });
 
     expect(response.status).toBe(200);
-    expect(response.headers["set-cookie"]).toHaveLength(3);
+    expect(response.headers["set-cookie"]).toHaveLength(4);
     expect(response.headers["set-cookie"].every((cookie) =>
       cookie.includes("Expires="),
     )).toBe(true);
@@ -428,6 +430,6 @@ describe("authentication API routes", () => {
       });
 
     expect(response.status).toBe(503);
-    expect(response.headers["set-cookie"]).toHaveLength(3);
+    expect(response.headers["set-cookie"]).toHaveLength(4);
   });
 });

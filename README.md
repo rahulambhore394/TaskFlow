@@ -277,12 +277,19 @@ Recommended **3–5 real TaskFlow tasks** to review/run with [Code0](https://mar
 
 ## Screenshots
 
-Screenshots can be captured from the live deployment (`https://taskflow-dun-six.vercel.app`) and saved under `docs/screenshots/`:
+Captured from the live deployment (`https://taskflow-dun-six.vercel.app`):
 
-- _Dashboard overview (placeholder)_
-- _Project task board (placeholder)_
-- _Workspace analytics (placeholder)_
-- _Authentication (placeholder)_
+### Authentication (`/login`)
+![TaskFlow Login](docs/screenshots/01-login.png)
+
+### Workspace Dashboard (`/`)
+![TaskFlow Dashboard](docs/screenshots/02-dashboard.png)
+
+### Project Task Board (`/workspaces/:workspaceId/projects/:projectId/tasks`)
+![TaskFlow Task Board](docs/screenshots/03-task-board.png)
+
+### Workspace Analytics (`/workspaces/:workspaceId/analytics`)
+![TaskFlow Analytics](docs/screenshots/04-analytics.png)
 
 ## Known limitations
 

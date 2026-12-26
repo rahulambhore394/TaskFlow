@@ -1,14 +1,32 @@
 # TaskFlow
 
-TaskFlow is a multi-user MERN project and task management SaaS application
-built with security-first authentication, workspace/project role-based access
-control, soft deletion, sanitized activity history, dashboard analytics, and a
-responsive light-theme React frontend.
+TaskFlow is a full-stack **MERN** (MongoDB, Express.js, React.js, Node.js)
+multi-user project and task management SaaS application built with security-first
+authentication, workspace/project role-based access control, soft deletion,
+sanitized activity history, dashboard analytics, and a responsive light-theme
+React frontend.
 
-> **Status:** Phase 10.5 (Final Integration, Quality & Release Readiness) complete.
-> Live MongoDB connectivity and cloud deployment have **not** been executed in
-> this environment; see [Known limitations](#known-limitations) and
-> [Deployment instructions](#deployment-instructions).
+## Live Demo & Repository
+
+- **GitHub Repository**: https://github.com/rahulambhore394/TaskFlow
+- **Live Frontend (Vercel)**: https://taskflow-dun-six.vercel.app
+- **Live Backend API (Render)**: https://taskflow-api-frlk.onrender.com/api/v1/health
+- **Live DB Readiness**: https://taskflow-api-frlk.onrender.com/api/v1/health/ready
+- **CI/CD Pipeline**: GitHub Actions (`.github/workflows/ci.yml`)
+
+## Problem Statement
+
+Small and growing engineering teams often scatter work across chat threads,
+spreadsheets, and ad-hoc checklists — losing track of ownership, permissions,
+deadlines, and change history. TaskFlow solves this by providing a structured,
+multi-tenant workspace where teams can organize projects, assign and track tasks
+across `TODO` / `IN_PROGRESS` / `COMPLETED` stages, discuss work through
+scoped comments, audit changes via an append-only activity timeline, and monitor
+progress through real-time MongoDB-aggregated dashboards and analytics.
+
+> **Status:** Complete & deployed (Phases 0–10.5 + live MongoDB Atlas
+> verification + CSRF production hotfix `2a8b83b`). See
+> [Known limitations](#known-limitations) and [Testing & debugging highlights](#testing--debugging-highlights).
 
 ## Main features
 
@@ -178,8 +196,10 @@ npm run test:integration
 
 ## Deployment instructions
 
-> **Note:** TaskFlow has **not** been deployed yet in this environment. Use the
-> checklist below when deploying to real infrastructure.
+> **Live deployment:** TaskFlow is currently deployed on Render
+> (`https://taskflow-api-frlk.onrender.com`) and Vercel
+> (`https://taskflow-dun-six.vercel.app`) backed by MongoDB Atlas. Use the
+> checklist below to reproduce the deployment in another account.
 
 ### 1. MongoDB Atlas
 
@@ -211,9 +231,53 @@ To keep `SameSite=Strict` intact in production, either:
 - Proxy `/api/v1/:path*` through Vercel rewrites to your Render backend URL and set `VITE_API_URL=/api/v1` (same-origin cookies), **or**
 - Place frontend and API on subdomains of the same parent domain (e.g., `app.yourdomain.com` and `api.yourdomain.com`).
 
+## Testing & Debugging Highlights
+
+All automated and live checks verified:
+
+- **Backend unit & route tests** (`npm run test:backend`): **35 suites / 335 tests passed**.
+- **Frontend tests** (`npm run test:frontend`): **11 test files / 40 tests passed**.
+- **Live MongoDB Atlas integration tests** (`npm run test:integration`): **6 suites / 27 tests passed** against real Atlas replica set (`taskflow_test`).
+- **Production build** (`npm run build`): passed with **0 chunk-size warnings** (initial entry JS reduced from `1,160.24 kB` to `256.47 kB` via `React.lazy` + `manualChunks`).
+- **Production dependency audit** (`npm audit --omit=dev`): **0 vulnerabilities**.
+- **Real bugs identified and fixed during verification**:
+  1. **Multi-host MongoDB Atlas URI parsing**: `new URL()` in the 6 integration test files rejected comma-separated replica-set hosts; replaced with strict regex parsing that validates protocol and requires `test` in the DB name.
+  2. **CSRF cookie path on non-auth routes (`2a8b83b`)**: `taskflow_csrf` was scoped to `Path=/api/v1/auth`, causing `403 Request verification failed.` on `POST /api/v1/workspaces` and other mutations. Updated cookie path to `/api/v1`, cleared legacy `/api/v1/auth` cookies on logout/reset, and added regression assertions in `auth-routes.test.js`.
+  3. **Production cross-site cookie policy**: Configured same-origin `/api/v1/:path*` proxy rewrite in `frontend/vercel.json` so `SameSite=Strict` + `Secure` cookies remain first-party between Vercel and Render.
+
+## AI Development Experience (Code0)
+
+> **Important (honesty note for submission):** Complete the 5 entries below
+> with your **actual** Code0 VS Code extension sessions before sending your
+> submission email so every claim reflects your real usage and understanding.
+> See [docs/code0-usage.md](docs/code0-usage.md) for the full verification checklist.
+
+Recommended **3–5 real TaskFlow tasks** to review/run with [Code0](https://marketplace.visualstudio.com/items?itemName=frigga.code0) and document here:
+
+1. **Architecture & Request-Flow Understanding** — *Prompt / task*: Ask Code0 to trace a workspace or task request from `frontend/src/services/` through `backend/src/modules/` to Mongoose models.
+   - *How Code0 helped*: `[Replace with your actual Code0 summary]`
+   - *What I independently verified*: `[e.g., Inspected app.js, task.routes.js, task.service.js, and Task.js directly]`
+   - *Outcome*: `[Replace with final outcome]`
+2. **Authentication, Cookies & CSRF Debugging (`2a8b83b`)** — *Prompt / task*: Trace why `POST /api/v1/workspaces` returned `403 Request verification failed.` while `/api/v1/auth/*` worked.
+   - *How Code0 helped*: `[Replace with your actual Code0 summary]`
+   - *What I independently verified*: `[e.g., Checked auth.cookies.js and auth-routes.test.js; updated cookie path to /api/v1 and verified 13/13 tests pass]`
+   - *Outcome*: `[Replace with final outcome]`
+3. **MongoDB Aggregation Pipelines & Analytics** — *Prompt / task*: Review `backend/src/modules/analytics/analytics.service.js` for workspace isolation inside `$lookup` and UTC day boundaries.
+   - *How Code0 helped*: `[Replace with your actual Code0 summary]`
+   - *What I independently verified*: `[e.g., Verified against live MongoDB Atlas via analytics.mongodb.test.js]`
+   - *Outcome*: `[Replace with final outcome]`
+4. **Frontend API Client & Single-Flight Token Refresh** — *Prompt / task*: Review `frontend/src/services/api.js` for concurrent `401` refresh deduplication and in-memory CSRF handling.
+   - *How Code0 helped*: `[Replace with your actual Code0 summary]`
+   - *What I independently verified*: `[e.g., Ran api.test.js confirming 3 concurrent 401s trigger 1 refresh call and 0 localStorage writes]`
+   - *Outcome*: `[Replace with final outcome]`
+5. **Production Performance & Code Splitting** — *Prompt / task*: Optimize the initial bundle size (`1,160.24 kB`) without breaking routes or tests.
+   - *How Code0 helped*: `[Replace with your actual Code0 summary]`
+   - *What I independently verified*: `[e.g., Compared Vite build output before/after React.lazy + manualChunks (256.47 kB entry, 0 chunk warnings)]`
+   - *Outcome*: `[Replace with final outcome]`
+
 ## Screenshots
 
-Screenshots have not been captured yet. Place verified screenshots under `docs/screenshots/` and link them here:
+Screenshots can be captured from the live deployment (`https://taskflow-dun-six.vercel.app`) and saved under `docs/screenshots/`:
 
 - _Dashboard overview (placeholder)_
 - _Project task board (placeholder)_
@@ -222,14 +286,14 @@ Screenshots have not been captured yet. Place verified screenshots under `docs/s
 
 ## Known limitations
 
-- **No live MongoDB verification in this repo run**: `MONGODB_TEST_URI` is not configured in this environment, so live persistence, index plans, and transactions were not executed against a real database.
+- **Live MongoDB verification**: all 6 integration suites (27 tests) passed against MongoDB Atlas (`taskflow_test`); rotate the temporary Atlas database password before production use.
 - **No pending-invitation list endpoint**: `GET /api/v1/workspaces/:workspaceId/invitations` does not exist on the backend, so only invitations created during the current page session can be revoked from the UI.
 - **No email delivery**: invitation creation returns `emailDeliveryConfigured: false`; raw invitation tokens are returned only in non-production environments and displayed once inside the creation modal.
 - **Process-local rate limiting**: multi-instance production deployments should pass a shared store via `rateLimitStoreFactory`.
 - **No notifications or real-time updates**: WebSockets/SSE, push/email notifications, and file uploads are not implemented.
 - **Timezone**: analytics and deadline buckets use **UTC** calendar day boundaries.
 - **Upcoming deadlines response**: `GET /dashboard/upcoming-deadlines` returns `projectId` rather than `projectName`.
-- **Bundle chunk warning**: Rollup emits a non-blocking warning that the initial JS entry (`571.93 kB`, gzip `180.12 kB`) exceeds 500 kB after splitting Recharts (`478.87 kB`, gzip `136.67 kB`) into the lazy analytics chunk.
+- **Production bundle**: initial JS entry is `256.47 kB` (gzip `78.14 kB`) with zero Rollup chunk-size warnings after `React.lazy` route splitting and `manualChunks`. Recharts (`470.90 kB`, gzip `134.67 kB`) loads lazily only on `/analytics`.
 
 ## Documentation
 

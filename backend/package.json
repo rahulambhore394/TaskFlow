@@ -1,0 +1,28 @@
+{
+  "name": "taskflow-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "test": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --runInBand --testPathIgnorePatterns=tests/integration",
+    "test:integration": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --runInBand --runTestsByPath tests/integration/auth.mongodb.test.js tests/integration/workspaces.mongodb.test.js tests/integration/projects.mongodb.test.js tests/integration/tasks.mongodb.test.js tests/integration/comments-activities.mongodb.test.js tests/integration/analytics.mongodb.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.13.6",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "jest": "^30.2.0",
+    "nodemon": "^3.1.11",
+    "supertest": "^7.1.4"
+  }
+}
